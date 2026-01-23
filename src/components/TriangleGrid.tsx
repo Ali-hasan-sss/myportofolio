@@ -17,21 +17,21 @@ export default function TriangleGrid() {
   
   const mouseX = useMotionValue(50);
   const mouseY = useMotionValue(50);
-  const smoothMouseX = useSpring(mouseX, { stiffness: 30, damping: 25 });
-  const smoothMouseY = useSpring(mouseY, { stiffness: 30, damping: 25 });
+  const smoothMouseX = useSpring(mouseX, { stiffness: 20, damping: 30 });
+  const smoothMouseY = useSpring(mouseY, { stiffness: 20, damping: 30 });
 
   useEffect(() => {
-    // إنشاء شبكة العنكبوت - تقليل العدد لتحسين الأداء مع تغطية كاملة
-    const nodeCount = 60; // تقليل عدد النقاط لتحسين الأداء
+    // إنشاء شبكة العنكبوت - تقليل العدد لتحسين الأداء
+    const nodeCount = 40; // تقليل كبير لتحسين الأداء
     const newNodes: Node[] = [];
     const newConnections: Array<{ from: number; to: number }> = [];
-    const maxDistance = 28; // زيادة المسافة القصوى للاتصال لتغطية أفضل
+    const maxDistance = 35; // زيادة المسافة لتغطية أفضل مع نقاط أقل
 
     // إنشاء النقاط مع توزيع أفضل لتغطية كاملة ومتناسقة
     for (let i = 0; i < nodeCount; i++) {
       // توزيع أكثر انتظاماً مع بعض العشوائية
-      const gridCols = 10;
-      const gridRows = 6;
+      const gridCols = 8;
+      const gridRows = 5;
       const col = (i % gridCols) * (100 / gridCols);
       const row = Math.floor(i / gridCols) * (100 / gridRows);
       
@@ -72,40 +72,43 @@ export default function TriangleGrid() {
   }, []);
 
   useEffect(() => {
+    let rafId: number;
     const handleMouseMove = (e: MouseEvent) => {
       if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
-        mouseX.set(x);
-        mouseY.set(y);
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          const rect = containerRef.current?.getBoundingClientRect();
+          if (rect) {
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            mouseX.set(x);
+            mouseY.set(y);
+          }
+        });
       }
     };
 
     const container = containerRef.current;
     if (container) {
-      container.addEventListener("mousemove", handleMouseMove);
+      container.addEventListener("mousemove", handleMouseMove, { passive: true });
       return () => {
         container.removeEventListener("mousemove", handleMouseMove);
+        cancelAnimationFrame(rafId);
       };
     }
   }, [mouseX, mouseY]);
-
-  const [mouseEntered, setMouseEntered] = useState(false);
 
   return (
     <div
       ref={containerRef}
       className="absolute inset-0 w-full h-full"
-      style={{ pointerEvents: "auto", overflow: "visible" }}
-      onMouseEnter={() => setMouseEntered(true)}
-      onMouseLeave={() => setMouseEntered(false)}
+      style={{ 
+        pointerEvents: "auto", 
+        overflow: "visible",
+        willChange: "transform",
+        contain: "layout style paint"
+      }}
     >
-      {/* تأثير الموجة عند دخول الماوس */}
-      {mouseEntered && (
-        <MouseRipple mouseX={smoothMouseX} mouseY={smoothMouseY} />
-      )}
-
       <svg
         ref={svgRef}
         className="absolute inset-0 w-full h-full"
@@ -114,12 +117,11 @@ export default function TriangleGrid() {
         {/* رسم الخطوط */}
         {connections.map((conn, index) => (
           <ConnectionLine
-            key={index}
+            key={`${conn.from}-${conn.to}`}
             from={nodes[conn.from]}
             to={nodes[conn.to]}
             mouseX={smoothMouseX}
             mouseY={smoothMouseY}
-            index={index}
           />
         ))}
       </svg>
@@ -142,27 +144,31 @@ function ConnectionLine({
   to,
   mouseX,
   mouseY,
-  index,
 }: {
   from: Node;
   to: Node;
   mouseX: any;
   mouseY: any;
-  index: number;
 }) {
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
-    const unsubscribeX = mouseX.on("change", (latest: number) => {
-      setMousePos((prev) => ({ ...prev, x: latest }));
-    });
-    const unsubscribeY = mouseY.on("change", (latest: number) => {
-      setMousePos((prev) => ({ ...prev, y: latest }));
-    });
+    let rafId: number;
+    const updateMouse = () => {
+      rafId = requestAnimationFrame(() => {
+        const x = mouseX.get();
+        const y = mouseY.get();
+        setMousePos({ x, y });
+      });
+    };
+    
+    const unsubscribeX = mouseX.on("change", updateMouse);
+    const unsubscribeY = mouseY.on("change", updateMouse);
 
     return () => {
       unsubscribeX();
       unsubscribeY();
+      cancelAnimationFrame(rafId);
     };
   }, [mouseX, mouseY]);
 
@@ -173,105 +179,25 @@ function ConnectionLine({
     Math.pow(midX - mousePos.x, 2) + Math.pow(midY - mousePos.y, 2)
   );
 
-  const mouseInfluence = Math.max(0, 1 - distance / 25);
-  const baseOpacity = 0.15; // تقليل الشفافية لجعل النصوص أكثر قابلية للقراءة
-  const opacity = baseOpacity + mouseInfluence * 0.25;
-  const baseStrokeWidth = 0.8; // تقليل سماكة الخط
-  const strokeWidth = baseStrokeWidth + mouseInfluence * 0.8;
-  const glowSize = 2 + mouseInfluence * 6; // تقليل تأثير glow
+  const mouseInfluence = Math.max(0, 1 - distance / 35);
+  const baseOpacity = 0.1;
+  const opacity = baseOpacity + mouseInfluence * 0.1;
+  const baseStrokeWidth = 0.5;
+  const strokeWidth = baseStrokeWidth + mouseInfluence * 0.3;
 
   return (
-    <motion.line
+    <line
       x1={`${from.x}%`}
       y1={`${from.y}%`}
       x2={`${to.x}%`}
       y2={`${to.y}%`}
-      stroke="rgba(59, 130, 246, 0.4)" // لون أخف
+      stroke="rgba(59, 130, 246, 0.25)"
       strokeWidth={strokeWidth}
       opacity={opacity}
-      animate={{
-        opacity: [baseOpacity, baseOpacity + 0.1, baseOpacity],
-      }}
-      transition={{
-        opacity: {
-          duration: 4 + (index % 2),
-          repeat: Infinity,
-          ease: "easeInOut",
-        },
-        strokeWidth: {
-          duration: 0.3,
-          ease: "easeOut",
-        },
-      }}
       style={{
-        filter: `drop-shadow(0 0 ${glowSize}px rgba(59, 130, 246, 0.4))`,
+        transition: "opacity 0.5s ease-out, stroke-width 0.5s ease-out",
       }}
     />
-  );
-}
-
-function MouseRipple({
-  mouseX,
-  mouseY,
-}: {
-  mouseX: any;
-  mouseY: any;
-}) {
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-  const [ripples, setRipples] = useState<Array<{ id: number; x: number; y: number }>>([]);
-
-  useEffect(() => {
-    const unsubscribeX = mouseX.on("change", (latest: number) => {
-      setMousePos((prev) => {
-        const newPos = { ...prev, x: latest };
-        // إنشاء ripple جديد عند تحرك الماوس بشكل كبير
-        if (Math.abs(prev.x - latest) > 2 || Math.abs(prev.y - latest) > 2) {
-          setRipples((prevRipples) => [
-            ...prevRipples.slice(-2), // الاحتفاظ بآخر ripple فقط
-            { id: Date.now(), x: latest, y: newPos.y },
-          ]);
-        }
-        return newPos;
-      });
-    });
-    const unsubscribeY = mouseY.on("change", (latest: number) => {
-      setMousePos((prev) => ({ ...prev, y: latest }));
-    });
-
-    return () => {
-      unsubscribeX();
-      unsubscribeY();
-    };
-  }, [mouseX, mouseY]);
-
-  return (
-    <>
-      {ripples.map((ripple) => (
-        <motion.div
-          key={ripple.id}
-          className="absolute pointer-events-none"
-          style={{
-            left: `${ripple.x}%`,
-            top: `${mousePos.y}%`,
-            transform: `translate(-50%, -50%)`,
-          }}
-          initial={{ scale: 0, opacity: 0.6 }}
-          animate={{ scale: 3, opacity: 0 }}
-          transition={{
-            duration: 1,
-            ease: "easeOut",
-          }}
-        >
-          <div
-            className="w-32 h-32 rounded-full border-2"
-            style={{
-              borderColor: "rgba(59, 130, 246, 0.4)",
-              boxShadow: "0 0 20px rgba(59, 130, 246, 0.3)",
-            }}
-          />
-        </motion.div>
-      ))}
-    </>
   );
 }
 
@@ -285,19 +211,24 @@ function WebNode({
   mouseY: any;
 }) {
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
-    const unsubscribeX = mouseX.on("change", (latest: number) => {
-      setMousePos((prev) => ({ ...prev, x: latest }));
-    });
-    const unsubscribeY = mouseY.on("change", (latest: number) => {
-      setMousePos((prev) => ({ ...prev, y: latest }));
-    });
+    let rafId: number;
+    const updateMouse = () => {
+      rafId = requestAnimationFrame(() => {
+        const x = mouseX.get();
+        const y = mouseY.get();
+        setMousePos({ x, y });
+      });
+    };
+    
+    const unsubscribeX = mouseX.on("change", updateMouse);
+    const unsubscribeY = mouseY.on("change", updateMouse);
 
     return () => {
       unsubscribeX();
       unsubscribeY();
+      cancelAnimationFrame(rafId);
     };
   }, [mouseX, mouseY]);
 
@@ -306,78 +237,44 @@ function WebNode({
     Math.pow(node.x - mousePos.x, 2) + Math.pow(node.y - mousePos.y, 2)
   );
 
-  const mouseInfluence = Math.max(0, 1 - distance / 20);
+  const mouseInfluence = Math.max(0, 1 - distance / 30);
   const baseScale = 1;
-  const hoverScale = 1 + mouseInfluence * 1.5; // تكبير أكبر
-  const baseOpacity = 0.3; // تقليل الشفافية الأساسية
-  const hoverOpacity = baseOpacity + mouseInfluence * 0.4;
-  const baseGlowSize = 2; // تقليل glow
-  const hoverGlowSize = baseGlowSize + mouseInfluence * 15; // glow أقل
+  const hoverScale = 1 + mouseInfluence * 0.5;
+  const baseOpacity = 0.2;
+  const hoverOpacity = baseOpacity + mouseInfluence * 0.15;
+  const baseGlowSize = 1;
+  const hoverGlowSize = baseGlowSize + mouseInfluence * 5;
 
   // اختيار اللون حسب المسافة
   const colors = [
-    "rgba(59, 130, 246, 0.5)", // blue - أخف
-    "rgba(147, 51, 234, 0.5)", // purple - أخف
-    "rgba(236, 72, 153, 0.5)", // pink - أخف
+    "rgba(59, 130, 246, 0.4)",
+    "rgba(147, 51, 234, 0.4)",
+    "rgba(236, 72, 153, 0.4)",
   ];
   const colorIndex = node.id % colors.length;
   const baseColor = colors[colorIndex];
 
-  // تحديث حالة hover
-  useEffect(() => {
-    setIsHovered(mouseInfluence > 0.1);
-  }, [mouseInfluence]);
-
   return (
-    <motion.div
+    <div
       className="absolute"
       style={{
         left: `${node.x}%`,
         top: `${node.y}%`,
-        transform: `translate(-50%, -50%)`,
-      }}
-      animate={{
-        scale: hoverScale,
+        transform: `translate(-50%, -50%) scale(${hoverScale})`,
         opacity: hoverOpacity,
-      }}
-      transition={{
-        scale: {
-          duration: 0.4,
-          ease: "easeOut",
-        },
-        opacity: {
-          duration: 0.4,
-          ease: "easeOut",
-        },
+        willChange: "transform, opacity",
+        transition: "transform 0.6s ease-out, opacity 0.6s ease-out",
       }}
     >
-      <motion.div
+      <div
         style={{
-          width: "10px",
-          height: "10px",
+          width: "6px",
+          height: "6px",
           borderRadius: "50%",
           background: baseColor,
-          boxShadow: `0 0 ${hoverGlowSize}px ${baseColor}, 0 0 ${hoverGlowSize * 1.5}px ${baseColor}, 0 0 ${hoverGlowSize * 2}px ${baseColor}`,
-        }}
-        animate={{
-          boxShadow: isHovered
-            ? [
-                `0 0 ${hoverGlowSize}px ${baseColor}`,
-                `0 0 ${hoverGlowSize * 1.2}px ${baseColor}`,
-                `0 0 ${hoverGlowSize}px ${baseColor}`,
-              ]
-            : [
-                `0 0 ${baseGlowSize}px ${baseColor}`,
-                `0 0 ${baseGlowSize * 1.1}px ${baseColor}`,
-                `0 0 ${baseGlowSize}px ${baseColor}`,
-              ],
-        }}
-        transition={{
-          duration: 1.5,
-          repeat: Infinity,
-          ease: "easeInOut",
+          boxShadow: `0 0 ${hoverGlowSize}px ${baseColor}`,
         }}
       />
-    </motion.div>
+    </div>
   );
 }

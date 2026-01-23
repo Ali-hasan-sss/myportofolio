@@ -21,10 +21,10 @@ export default function NavBar() {
   return (
     <>
       {/* ✅ Navbar ثابت في الأعلى */}
-      <div className="fixed top-0 left-0 w-full  backdrop-blur-md shadow-sm z-50">
+      <div className="fixed top-0 left-0 w-full backdrop-blur-md bg-gradient-to-r from-blue-50/90 via-purple-50/90 to-pink-50/90 dark:from-blue-900/90 dark:via-purple-900/90 dark:to-pink-900/90 shadow-sm z-50 border-b border-blue-200/50 dark:border-blue-800/50">
         <div className="px-4 md:px-12 py-4 flex items-center justify-between">
-          <h1 className="font-bold text-3xl text-white">
-            Ali <span className="text-red-600">Hasan</span>
+          <h1 className="font-bold text-3xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 dark:from-blue-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
+            Ali <span className="bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 dark:from-pink-400 dark:via-purple-400 dark:to-blue-400 bg-clip-text text-transparent">Hasan</span>
           </h1>
 
           {/* ✅ مبدّل الثيم */}
@@ -36,8 +36,10 @@ export default function NavBar() {
               <li key={index}>
                 <a
                   href={item.link}
-                  className={`hover:text-red-600 transition-colors ${
-                    pathName === item.link ? "text-red-600" : "text-white"
+                  className={`transition-all duration-300 ${
+                    pathName === item.link 
+                      ? "bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 dark:from-blue-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent font-semibold" 
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-blue-600 hover:via-purple-600 hover:to-pink-600 dark:hover:from-blue-400 dark:hover:via-purple-400 dark:hover:to-pink-400 hover:bg-clip-text hover:text-transparent"
                   }`}
                 >
                   {item.label}
@@ -49,16 +51,13 @@ export default function NavBar() {
           {/* ✅ زر القائمة (الهاتف) */}
           <button
             type="button"
-            className="md:hidden p-2 rounded-lg hover:bg-gray-600 transition"
+            className="md:hidden p-2 rounded-lg hover:bg-blue-500/20 dark:hover:bg-blue-500/20 transition"
             onClick={() => setIsOpen(!IsOpen)}
           >
-            <RiMenu3Fill className="text-2xl text-white" />
+            <RiMenu3Fill className="text-2xl text-gray-700 dark:text-gray-300" />
           </button>
         </div>
       </div>
-
-      {/* ✅ لضمان عدم تداخل المحتوى مع النافبار */}
-      <div className="pt-[72px]" />
 
       {/* ✅ القائمة الجانبية (الهاتف) مع أنيميشن */}
       <AnimatePresence>
@@ -68,13 +67,13 @@ export default function NavBar() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="fixed top-20  backdrop-blur-md right-0 w-full text-white shadow-lg z-50  p-6 flex flex-col"
+            className="fixed top-20 backdrop-blur-md right-0 w-full bg-gradient-to-br from-blue-50/95 via-purple-50/95 to-pink-50/95 dark:from-blue-900/95 dark:via-purple-900/95 dark:to-pink-900/95 shadow-lg z-50 p-6 flex flex-col border-t border-blue-200/50 dark:border-blue-800/50"
           >
             {/* ✅ مبدّل الثيم داخل القائمة الجانبية */}
             <div className="flex items-center justify-between ">
               <ThemeSwitcher />
               <button
-                className="self-end text-2xl mb-6 text-red-500 hover:text-red-700"
+                className="self-end text-2xl mb-6 text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-blue-600 hover:via-purple-600 hover:to-pink-600 dark:hover:from-blue-400 dark:hover:via-purple-400 dark:hover:to-pink-400 hover:bg-clip-text hover:text-transparent transition-all"
                 onClick={() => setIsOpen(false)}
               >
                 ✕
@@ -82,13 +81,15 @@ export default function NavBar() {
             </div>
 
             {/* روابط القائمة الجانبية */}
-            <ul className="flex flex-col backdrop-blur-md w-full space-y-4  text-lg">
+            <ul className="flex flex-col backdrop-blur-md w-full space-y-4 text-lg">
               {navItems.map((item, index) => (
                 <li key={index}>
                   <a
                     href={item.link}
-                    className={`block py-2 px-4 text-center rounded-md hover:bg-red-600 transition ${
-                      pathName === item.link ? "bg-red-500" : ""
+                    className={`block py-3 px-4 text-center rounded-lg transition-all duration-300 ${
+                      pathName === item.link 
+                        ? "bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 dark:from-blue-500 dark:via-purple-500 dark:to-pink-500 text-white shadow-lg shadow-blue-500/50" 
+                        : "text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-blue-500/20 hover:via-purple-500/20 hover:to-pink-500/20 dark:hover:from-blue-500/20 dark:hover:via-purple-500/20 dark:hover:to-pink-500/20 hover:text-blue-600 dark:hover:text-blue-400"
                     }`}
                   >
                     {item.label}

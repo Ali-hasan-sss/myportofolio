@@ -3,28 +3,77 @@
 @tailwind utilities;
 
 :root {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+
+.light {
   --background: #ffffff;
   --foreground: #171717;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  color: #fff;
 }
+
+html {
+  overflow-x: hidden;
+  max-width: 100vw;
+  height: 100%;
+  overflow-y: auto;
+}
+
 body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  overflow-y: auto;
+  height: auto;
+  min-height: 100%;
   font-family: Arial, Helvetica, sans-serif;
-  transition: background-color 0.5s ease-in-out;
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
 }
-input {
-  color: #0a0a0a;
+
+/* منع overflow */
+#__next,
+#root,
+[data-nextjs-scroll-focus-boundary] {
+  overflow-x: hidden !important;
+  max-width: 100vw;
+}
+
+/* Dark mode styles */
+.dark body {
+  background-color: #0a0a0a;
+  color: #ededed;
+}
+
+/* Light mode styles */
+.light body {
+  background-color: #ffffff;
+  color: #171717;
+}
+
+input, textarea {
+  color: inherit;
+}
+
+.dark input,
+.dark textarea {
+  color: #171717;
+}
+
+.light input,
+.light textarea {
+  color: #171717;
 }
 .social:hover {
   scale: 1.2;
@@ -156,4 +205,18 @@ body.dashboard-active {
 
 .dashboard-content::-webkit-scrollbar-thumb:hover {
   background: #2563eb;
+}
+
+/* Shimmer Animation for Skills */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite;
 }

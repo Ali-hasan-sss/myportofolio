@@ -1,29 +1,46 @@
 "use client";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
+type Theme = "dark" | "light";
+
 interface ThemeContextType {
-  color: string;
-  setColor: (color: string) => void;
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [color, setColor] = useState<string>("#000000"); // اللون الافتراضي
+  const [theme, setTheme] = useState<Theme>("dark"); // الوضع الافتراضي: dark
 
   useEffect(() => {
-    const storedColor = localStorage.getItem("themeColor");
-    if (storedColor) {
-      setColor(storedColor);
+    // تحميل الثيم من localStorage
+    const storedTheme = localStorage.getItem("theme") as Theme;
+    if (storedTheme && (storedTheme === "dark" || storedTheme === "light")) {
+      setTheme(storedTheme);
     }
   }, []);
+
   useEffect(() => {
-    document.body.style.backgroundColor = color; // تطبيق اللون على الـ body
-    localStorage.setItem("themeColor", color); // حفظ اللون المختار في localStorage
-  }, [color]);
+    // تطبيق الثيم على document
+    const root = document.documentElement;
+    if (theme === "dark") {
+      root.classList.add("dark");
+      root.classList.remove("light");
+    } else {
+      root.classList.add("light");
+      root.classList.remove("dark");
+    }
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
 
   return (
-    <ThemeContext.Provider value={{ color, setColor }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

@@ -26,13 +26,15 @@ const ProjectsSchema = new mongoose.Schema({
 const Project =
   mongoose.models.Project || mongoose.model("Project", ProjectsSchema);
 
-mongoose
-  .connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 })
-  .then(() => console.log("Connected to MongoDB"))
-  .catch((err) => {
-    console.error("Failed to connect to MongoDB", err);
-    throw err;
-  });
+// التأكد من الاتصال بـ MongoDB
+if (!mongoose.connection.readyState) {
+  mongoose
+    .connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 })
+    .then(() => console.log("✅ Connected to MongoDB"))
+    .catch((err) => {
+      console.error("❌ Failed to connect to MongoDB", err);
+    });
+}
 
 export const config = {
   api: {

@@ -1,83 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTheme } from "../../context/them_contest";
 import { motion } from "framer-motion";
+import { Sun, Moon } from "lucide-react";
+
 interface ThemeSwitcherProops {
   className?: string;
 }
+
 export default function ThemeSwitcher({ className }: ThemeSwitcherProops) {
-  const { color, setColor } = useTheme();
-  const [bgColor, setBgColor] = useState(color);
-  const [isOpen, setIsOpen] = useState(false);
-
-  useEffect(() => {
-    // تطبيق تغيير اللون تدريجيًا
-    const timeout = setTimeout(() => setBgColor(color), 200);
-    return () => clearTimeout(timeout);
-  }, [color]);
-
-  // قائمة الألوان
-  const colors = [
-    "#000000",
-    "#67ebf0",
-    "#21fd3a",
-    "#10b981",
-    "#facc15",
-    "#2556a5",
-  ];
-
-  // التبديل بين إظهار وإخفاء القائمة
-  const toggleDropdown = () => setIsOpen(!isOpen);
-
-  // اختيار اللون وتحديث الخلفية
-  const handleColorSelect = (color: string) => {
-    setColor(color);
-    setIsOpen(false);
-  };
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <div className={className}>
-      {/* أنيميشن لتغيير لون الخلفية */}
-      <motion.div
-        animate={{ backgroundColor: bgColor }}
-        transition={{ duration: 0.5, ease: "easeInOut" }}
-        className="fixed inset-0 -z-10"
-      />
-
-      <div className="relative inline-flex items-center p-4">
-        {/* زر تغيير اللون */}
-        <button
-          onClick={toggleDropdown}
-          className=" text-white rounded-full shadow-lg w-[20px] h-[20px] bg-red-400"
-          style={{ boxShadow: "5px,5px,15px,#ffffff" }}
-        >
-          <img src="/images/colorSwitch.png" alt="" />
-        </button>
-
-        {/* القائمة المنسدلة بجانب الزر مع أنيميشن */}
+      <motion.button
+        onClick={toggleTheme}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        className="relative p-2 rounded-lg bg-gray-800 dark:bg-gray-700 border border-gray-700 dark:border-gray-600 hover:bg-gray-700 dark:hover:bg-gray-600 transition-colors duration-300"
+        aria-label="Toggle theme"
+      >
         <motion.div
-          initial={{ x: -10, opacity: 0, scale: 0.9 }}
-          animate={
-            isOpen
-              ? { x: 0, opacity: 1, scale: 1 }
-              : { x: -10, opacity: 0, scale: 0.9 }
-          }
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          className={`absolute left-full ml-3 flex gap-2 p-2 ${
-            isOpen ? "flex" : "hidden"
-          }`}
+          initial={false}
+          animate={{ rotate: theme === "dark" ? 0 : 180 }}
+          transition={{ duration: 0.3 }}
         >
-          {colors.map((color) => (
-            <button
-              key={color}
-              onClick={() => handleColorSelect(color)}
-              className="w-[20px] h-[20px] rounded-full border border-red-500 hover:scale-110 transition-transform"
-              style={{ backgroundColor: color }}
-            />
-          ))}
+          {theme === "dark" ? (
+            <Moon className="w-5 h-5 text-blue-400" />
+          ) : (
+            <Sun className="w-5 h-5 text-yellow-400" />
+          )}
         </motion.div>
-      </div>
+      </motion.button>
     </div>
   );
 }

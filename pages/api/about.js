@@ -28,14 +28,8 @@ const AboutSchema = new mongoose.Schema({
   cvCloudinaryId: String, // معرف السيرة الذاتية في Cloudinary
 });
 
-let About;
-
-try {
-  About = mongoose.model("About");
-} catch (error) {
-  About = mongoose.model("About", AboutSchema);
-  console.error(error);
-}
+const About =
+  mongoose.models.About || mongoose.model("About", AboutSchema);
 
 // التأكد من الاتصال بقاعدة البيانات
 if (!mongoose.connection.readyState) {
@@ -44,7 +38,6 @@ if (!mongoose.connection.readyState) {
     .then(() => console.log("✅ Connected to MongoDB"))
     .catch((err) => {
       console.error("❌ Failed to connect to MongoDB", err);
-      throw err;
     });
 }
 

@@ -3,12 +3,16 @@ import ThemeSwitcher from "../ThemeSwitcher";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { RiMenu3Fill } from "react-icons/ri";
+import Image from "next/image";
+import { useTheme } from "@/context/them_contest";
 
 export default function NavBar() {
   const [pathName, setPathName] = useState<string | null>(null);
   const [IsOpen, setIsOpen] = useState(false);
+  const { theme } = useTheme();
+  
   useEffect(() => {
-    setPathName(window.location.pathname); // يتم التحديث بعد تحميل الصفحة
+    setPathName(window.location.pathname);
   }, []);
   const navItems = [
     { label: "Home", link: "/" },
@@ -20,12 +24,17 @@ export default function NavBar() {
 
   return (
     <>
-      {/* ✅ Navbar ثابت في الأعلى */}
       <div className="fixed top-0 left-0 w-full backdrop-blur-md bg-gradient-to-r from-blue-50/90 via-purple-50/90 to-pink-50/90 dark:from-blue-900/90 dark:via-purple-900/90 dark:to-pink-900/90 shadow-sm z-50 border-b border-blue-200/50 dark:border-blue-800/50">
-        <div className="px-4 md:px-12 py-4 flex items-center justify-between">
-          <h1 className="font-bold text-3xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 dark:from-blue-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
-            Ali <span className="bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 dark:from-pink-400 dark:via-purple-400 dark:to-blue-400 bg-clip-text text-transparent">Hasan</span>
-          </h1>
+        <div className="px-4 md:px-12 py-2 flex items-center justify-between">
+          <a href="/" className="flex items-center hover:opacity-80 transition-opacity">
+            <Image
+              src={theme === "dark" ? "/images/logo_dark_mood.png" : "/images/logo.png"}
+              alt="Ali Hasan Logo"
+              width={60}
+              height={60}
+              className="object-contain"
+            />
+          </a>
 
           {/* ✅ مبدّل الثيم */}
           <ThemeSwitcher className="hidden md:block" />
@@ -69,7 +78,6 @@ export default function NavBar() {
             transition={{ duration: 0.4, ease: "easeInOut" }}
             className="fixed top-20 backdrop-blur-md right-0 w-full bg-gradient-to-br from-blue-50/95 via-purple-50/95 to-pink-50/95 dark:from-blue-900/95 dark:via-purple-900/95 dark:to-pink-900/95 shadow-lg z-50 p-6 flex flex-col border-t border-blue-200/50 dark:border-blue-800/50"
           >
-            {/* ✅ مبدّل الثيم داخل القائمة الجانبية */}
             <div className="flex items-center justify-between ">
               <ThemeSwitcher />
               <button
@@ -80,7 +88,6 @@ export default function NavBar() {
               </button>
             </div>
 
-            {/* روابط القائمة الجانبية */}
             <ul className="flex flex-col backdrop-blur-md w-full space-y-4 text-lg">
               {navItems.map((item, index) => (
                 <li key={index}>

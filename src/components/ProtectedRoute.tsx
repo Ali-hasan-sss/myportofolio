@@ -1,37 +1,41 @@
 "use client";
 import { useEffect, useState } from "react";
-import { requireAuth } from "@/utils/auth";
-import { Loader2, Shield } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { getAuthToken } from "@/utils/auth";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  fallback?: React.ReactNode;
 }
 
-export default function ProtectedRoute({
-  children,
-  fallback,
-}: ProtectedRouteProps) {
+export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const authorized = requireAuth();
-        setIsAuthorized(authorized);
-      } catch (error) {
-        setIsAuthorized(false);
-      } finally {
-        setIsLoading(false);
+        const token = getAuthToken();
+        const response = await fetch("/api/auth/verify", {
+          method: "GET",
+          credentials: "include",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          setIsAuthorized(true);
+        } else {
+          window.location.href = "/dashboard/login";
+        }
+      } catch {
+        window.location.href = "/dashboard/login";
       }
     };
 
     checkAuth();
   }, []);
 
-  // Loading state
-  if (isLoading) {
+  if (isAuthorized === null) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-800">
         <div className="text-center">
@@ -42,33 +46,5 @@ export default function ProtectedRoute({
     );
   }
 
-  // Not authorized
-  if (!isAuthorized) {
-    if (fallback) {
-      return <>{fallback}</>;
-    }
-
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-800">
-        <div className="text-center">
-          <div className="mx-auto w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mb-4">
-            <Shield className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-white mb-2">غير مصرح</h1>
-          <p className="text-gray-400 mb-4">
-            ليس لديك صلاحية للوصول إلى هذه الصفحة
-          </p>
-          <a
-            href="/dashboard/login"
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors duration-200"
-          >
-            تسجيل الدخول
-          </a>
-        </div>
-      </div>
-    );
-  }
-
-  // Authorized - render children
   return <>{children}</>;
 }

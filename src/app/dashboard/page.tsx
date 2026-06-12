@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { User, Code, Briefcase, MessageSquare } from "lucide-react";
 import axios from "axios";
-import { BASE_URL } from "@/app/api";
 
 interface DashboardStats {
   projects: number;
@@ -26,10 +25,10 @@ export default function Dashboard() {
       try {
         const [projectsRes, skillsRes, messagesRes, aboutRes] =
           await Promise.all([
-            axios.get(`${BASE_URL}projects`),
-            axios.get(`${BASE_URL}skills`),
-            axios.get(`${BASE_URL}contact`),
-            axios.get(`${BASE_URL}about`),
+            axios.get("/api/projects"),
+            axios.get("/api/skills"),
+            axios.get("/api/contact"),
+            axios.get("/api/about"),
           ]);
 
         setStats({

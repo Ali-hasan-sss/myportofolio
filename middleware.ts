@@ -1,39 +1,52 @@
-// middleware.ts
-
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { jwtVerify } from "jose";
 
-export function middleware(request: NextRequest) {
+async function verifyToken(token: string): Promise<boolean> {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret === "your-secret-key") return false;
+
+  try {
+    await jwtVerify(token, new TextEncoder().encode(secret));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function middleware(request: NextRequest) {
   const token = request.cookies.get("authToken")?.value;
   const pathname = request.nextUrl.pathname;
+  const isLoginPage = pathname === "/dashboard/login";
 
-  console.log(
-    "Middleware - Path:",
-    pathname,
-    "Token:",
-    token ? "exists" : "none"
-  );
-
-  // إذا كان هناك توكن وحاول يدخل صفحة تسجيل الدخول → إعادة توجيه للداشبورد
-  if (token && pathname === "/dashboard/login") {
-    console.log("Middleware - Redirecting to dashboard (user has token)");
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (token && isLoginPage) {
+    const valid = await verifyToken(token);
+    if (valid) {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+    const response = NextResponse.next();
+    response.cookies.delete("authToken");
+    return response;
   }
 
-  // إذا لم يكن هناك توكن والمستخدم يحاول الدخول للوحة التحكم (باستثناء صفحة تسجيل الدخول)
-  if (
-    !token &&
-    pathname.startsWith("/dashboard") &&
-    pathname !== "/dashboard/login"
-  ) {
-    console.log("Middleware - Redirecting to login (no token)");
-    return NextResponse.redirect(new URL("/dashboard/login", request.url));
+  if (!isLoginPage && pathname.startsWith("/dashboard")) {
+    if (!token) {
+      return NextResponse.redirect(new URL("/dashboard/login", request.url));
+    }
+
+    const valid = await verifyToken(token);
+    if (!valid) {
+      const response = NextResponse.redirect(
+        new URL("/dashboard/login", request.url)
+      );
+      response.cookies.delete("authToken");
+      return response;
+    }
   }
 
-  console.log("Middleware - Continuing request");
-  return NextResponse.next(); // أكمل الطلب عادي
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/login", "/register"],
+  matcher: ["/dashboard", "/dashboard/:path*"],
 };

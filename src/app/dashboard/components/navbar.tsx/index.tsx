@@ -9,6 +9,7 @@ import {
   MessageSquare,
   LogOut,
   Settings,
+  Bot,
 } from "lucide-react";
 
 export default function DashboardNav() {
@@ -20,6 +21,7 @@ export default function DashboardNav() {
     { label: "المهارات", link: "/dashboard/skills", icon: Code },
     { label: "المشاريع", link: "/dashboard/my-work", icon: Briefcase },
     { label: "الرسائل", link: "/dashboard/contact", icon: MessageSquare },
+    { label: "المساعد الشخصي", link: "/dashboard/assistant", icon: Bot },
     { label: "الإعدادات", link: "/dashboard/settings", icon: Settings },
   ];
 

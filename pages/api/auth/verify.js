@@ -1,4 +1,7 @@
-import jwt from "jsonwebtoken";
+import {
+  getTokenFromRequest,
+  verifyAuthToken,
+} from "../../../lib/auth";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -9,7 +12,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const token = req.headers.authorization?.replace("Bearer ", "");
+    const token = getTokenFromRequest(req);
 
     if (!token) {
       return res.status(401).json({
@@ -18,11 +21,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // التحقق من صحة التوكن
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "your-secret-key"
-    );
+    const decoded = verifyAuthToken(token);
 
     res.status(200).json({
       success: true,

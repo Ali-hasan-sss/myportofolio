@@ -80,7 +80,7 @@ export default function About() {
       window.URL.revokeObjectURL(url);
 
       console.log("✅ CV Downloaded Successfully!");
-      toast.success("✅ تم تحميل السيرة الذاتية بنجاح!", {
+      toast.success("CV downloaded successfully!", {
         position: "top-right",
         style: { backgroundColor: "#4CAF50", color: "#fff", fontSize: "16px" },
       });
@@ -110,7 +110,7 @@ export default function About() {
         {error && (
           <div className="flex justify-center items-center min-h-screen">
             <div className="text-center py-8">
-              <p className="text-red-500 text-xl">تفقد اتصالك بالشبكة</p>
+              <p className="text-red-500 text-xl">Please check your network connection</p>
             </div>
           </div>
         )}

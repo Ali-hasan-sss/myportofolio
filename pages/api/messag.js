@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import mongoose from "mongoose";
+import { requireAuth } from "../../lib/auth";
 
 // الاتصال بقاعدة البيانات
 const connectDB = async () => {
@@ -92,7 +93,7 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: "حدث خطأ أثناء إرسال الرسالة" });
     }
   } else if (req.method === "GET") {
-    // عند استرجاع الرسائل عبر GET
+    if (!requireAuth(req, res)) return;
     try {
       const messages = await Message.find(); // جلب جميع الرسائل
       res.status(200).json(messages);
@@ -101,8 +102,8 @@ export default async function handler(req, res) {
       res.status(500).json({ error: "خطأ في الخادم" });
     }
   } else if (req.method === "DELETE") {
-    // عند حذف رسالة عبر DELETE
-    const { id } = req.query; // استلام معرّف الرسالة من الـ query
+    if (!requireAuth(req, res)) return;
+    const { id } = req.query;
 
     if (!id) {
       return res.status(400).json({ error: "معرّف الرسالة مطلوب" });

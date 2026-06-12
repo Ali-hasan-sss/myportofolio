@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 import multer from "multer";
 import { CloudinaryStorage } from "multer-storage-cloudinary";
-import { cloudinary } from "../../config/cloudinary"; // تأكد من ضبط Cloudinary بشكل صحيح
+import { cloudinary } from "../../config/cloudinary";
+import { requireAuth } from "../../lib/auth";
 
 // ✅ ضبط التخزين في Cloudinary
 const storage = new CloudinaryStorage({
@@ -70,8 +71,8 @@ export default async function handler(req, res) {
     }
   }
 
-  // ✅ إضافة مشروع جديد مع صورة
   else if (method === "POST") {
+    if (!requireAuth(req, res)) return;
     upload.single("image")(req, res, async (err) => {
       if (err) {
         return res
@@ -104,6 +105,7 @@ export default async function handler(req, res) {
 
   // ✅ تعديل مشروع مع تحديث الصورة (مع حذف الصورة القديمة من Cloudinary)
   else if (method === "PUT") {
+    if (!requireAuth(req, res)) return;
     upload.single("image")(req, res, async (err) => {
       if (err) {
         return res
@@ -146,6 +148,7 @@ export default async function handler(req, res) {
 
   // ✅ حذف مشروع مع حذف صورته من Cloudinary
   else if (method === "DELETE") {
+    if (!requireAuth(req, res)) return;
     const { id } = req.query;
     if (!id) {
       return res.status(400).json({ message: "Missing project ID" });

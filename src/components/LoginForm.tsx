@@ -1,10 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import axios, { AxiosError } from "axios";
 import { toast } from "sonner";
 import { Eye, EyeOff, Lock, User, Loader2, AlertCircle } from "lucide-react";
-import { BASE_URL } from "@/app/api";
 import Cookies from "js-cookie";
 
 interface LoginFormProps {
@@ -16,7 +14,6 @@ export default function LoginForm({
   onSuccess,
   redirectTo = "/dashboard",
 }: LoginFormProps) {
-  const router = useRouter();
   const [formData, setFormData] = useState({
     Username: "",
     Password: "",
@@ -32,53 +29,36 @@ export default function LoginForm({
   // فحص إذا كان المستخدم مسجل دخول بالفعل
   useEffect(() => {
     const checkExistingAuth = async () => {
-      console.log("بدء فحص التوكن...");
       try {
-        const token = Cookies.get("authToken");
-        console.log("التوكن الموجود:", token ? "موجود" : "غير موجود");
+        const token =
+          Cookies.get("authToken") || localStorage.getItem("authToken");
 
-        if (token) {
-          // التحقق من صحة التوكن مع الخادم
-          try {
-            console.log("التحقق من صحة التوكن مع الخادم...");
-            const response = await axios.get(`${BASE_URL}auth/verify`, {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            });
+        const response = await axios.get("/api/auth/verify", {
+          withCredentials: true,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
 
-            console.log("استجابة التحقق:", response.data);
-
-            if (response.data.success) {
-              // التوكن صالح، إعادة التوجيه
-              console.log("التوكن صالح، إعادة التوجيه إلى:", redirectTo);
-              router.push(redirectTo);
-              return;
-            }
-          } catch (error) {
-            console.log("خطأ في التحقق من التوكن:", error);
-            // التوكن غير صالح، حذفه
-            Cookies.remove("authToken");
-            localStorage.removeItem("authToken");
-            localStorage.removeItem("user");
-          }
+        if (response.data.success) {
+          window.location.href = redirectTo;
+          return;
         }
-      } catch (error) {
-        console.error("Error checking auth:", error);
+      } catch {
+        Cookies.remove("authToken");
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("user");
       } finally {
-        console.log("إنهاء فحص التوكن، إظهار النموذج");
         setInitialLoading(false);
       }
     };
 
     checkExistingAuth();
-  }, [router, redirectTo]);
+  }, [redirectTo]);
 
   // دالة إنشاء المدير
   const handleInitAdmin = async () => {
     setInitLoading(true);
     try {
-      const response = await axios.post(`${BASE_URL}auth/init`);
+      const response = await axios.post("/api/auth/init");
       if (response.data.success) {
         toast.success("تم إنشاء المدير بنجاح!");
         toast.info(
@@ -139,34 +119,26 @@ export default function LoginForm({
     try {
       console.log("محاولة تسجيل الدخول...", { username: formData.Username });
 
-      const response = await axios.post(`${BASE_URL}auth`, formData, {
-        timeout: 10000, // 10 ثواني timeout
+      const response = await axios.post("/api/auth", formData, {
+        timeout: 10000,
+        withCredentials: true,
         headers: {
           "Content-Type": "application/json",
         },
       });
 
-      console.log("استجابة الخادم:", response.data);
-
       if (response.data.success) {
         const { token, user } = response.data;
 
-        // حفظ التوكن في الكوكيز (يوم واحد)
-        Cookies.set("authToken", token, { expires: 1 });
-        // حفظ التوكن في localStorage (اختياري للواجهة الأمامية)
+        Cookies.set("authToken", token, { expires: 1, sameSite: "Lax", path: "/" });
         localStorage.setItem("authToken", token);
         localStorage.setItem("user", JSON.stringify(user));
 
-        // إعادة تعيين المحاولات
         setAttempts(0);
-
         toast.success(`مرحباً ${user.username}! تم تسجيل الدخول بنجاح`);
-
-        // استدعاء callback إذا وجد
         onSuccess?.();
 
-        // الانتقال إلى الصفحة المطلوبة
-        router.push(redirectTo);
+        window.location.href = redirectTo;
       } else {
         throw new Error(response.data.message || "فشل في تسجيل الدخول");
       }
@@ -236,7 +208,7 @@ export default function LoginForm({
 
         {/* Login Form */}
         <div className="bg-gray-800 rounded-lg shadow-xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} method="post" className="space-y-6">
             {/* Username Input */}
             <div>
               <label

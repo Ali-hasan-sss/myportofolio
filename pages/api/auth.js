@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { getJwtSecret, setAuthCookie } from "../../lib/auth";
 
 // Define the User model
 const UserSchema = new mongoose.Schema({
@@ -8,13 +9,7 @@ const UserSchema = new mongoose.Schema({
   Password: String,
 });
 
-let User;
-try {
-  User = mongoose.model("User");
-} catch (err) {
-  User = mongoose.model("User", UserSchema);
-  console.log(err);
-}
+const User = mongoose.models.User || mongoose.model("User", UserSchema);
 
 if (!mongoose.connection.readyState) {
   mongoose
@@ -64,11 +59,11 @@ export default async function handler(req, res) {
           userId: user._id,
           username: user.Username,
         },
-        process.env.JWT_SECRET || "your-secret-key",
+        getJwtSecret(),
         { expiresIn: "24h" }
       );
 
-      // تسجيل محاولة تسجيل الدخول الناجحة
+      setAuthCookie(res, token);
       console.log(`User ${user.Username} logged in successfully`);
 
       res.status(200).json({
@@ -81,6 +76,14 @@ export default async function handler(req, res) {
       });
     } catch (err) {
       console.error("Login error:", err);
+
+      if (err.message?.includes("JWT_SECRET")) {
+        return res.status(500).json({
+          success: false,
+          message: "خطأ في إعدادات الخادم - JWT_SECRET غير مُعرَّف",
+        });
+      }
+
       res.status(500).json({
         success: false,
         message: "حدث خطأ في الخادم",

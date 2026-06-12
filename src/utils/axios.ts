@@ -1,20 +1,21 @@
 import axios from "axios";
-import { BASE_URL } from "@/app/api";
+import { getAuthToken } from "@/utils/auth";
 
-// إنشاء instance من axios مع إعدادات مخصصة
 const apiClient = axios.create({
-  baseURL: BASE_URL,
-  timeout: 15000, // 15 ثانية
+  baseURL: "/api/",
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: false, // تعطيل credentials لتجنب مشاكل CORS
+  withCredentials: true,
 });
 
-// إضافة interceptor للطلبات
 apiClient.interceptors.request.use(
   (config) => {
-    console.log("إرسال طلب إلى:", config.url);
+    const token = getAuthToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     return config;
   },
   (error) => {

@@ -1,10 +1,19 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "../../context/them_contest";
-import NavBar from "@/components/header/navbar";
 import { Toaster } from "sonner";
-import Footer from "@/components/footer";
+import {
+  ConditionalFooter,
+  ConditionalNavBar,
+  ConditionalVisitorAssistant,
+} from "@/components/ConditionalSiteChrome";
 import FaviconUpdater from "@/components/FaviconUpdater";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://alihasan.cloud"),
@@ -167,9 +176,10 @@ export default function RootLayout({
         <ThemeProvider>
           <FaviconUpdater />
           <Toaster richColors position="top-center" />
-          <NavBar />
+          <ConditionalNavBar />
           {children}
-          <Footer />
+          <ConditionalFooter />
+          <ConditionalVisitorAssistant />
         </ThemeProvider>
       </body>
     </html>

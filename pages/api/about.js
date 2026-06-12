@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
 import streamifier from "streamifier";
+import { requireAuth } from "../../lib/auth";
 
 // إعداد Cloudinary
 cloudinary.config({
@@ -91,6 +92,7 @@ export default async function handler(req, res) {
       res.status(500).json({ message: err.message });
     }
   } else if (method === "POST") {
+    if (!requireAuth(req, res)) return;
     upload.fields([
       { name: "image", maxCount: 1 },
       { name: "cv", maxCount: 1 },
@@ -165,6 +167,7 @@ export default async function handler(req, res) {
       }
     });
   } else if (method === "DELETE") {
+    if (!requireAuth(req, res)) return;
     try {
       const existingAbout = await About.findOne();
       if (existingAbout) {

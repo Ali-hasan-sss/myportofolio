@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import upload from "../../config/multer";
 import { cloudinary } from "../../config/cloudinary";
+import { requireAuth } from "../../lib/auth";
 
 // تعريف مخطط Skill في Mongoose
 const SkillSchema = new mongoose.Schema({
@@ -55,6 +56,7 @@ export default async function handler(req, res) {
       res.status(500).json({ message: err.message });
     }
   } else if (method === "POST") {
+    if (!requireAuth(req, res)) return;
     upload.single("image")(req, res, async (err) => {
       if (err) return res.status(400).json({ message: err.message });
 
@@ -86,6 +88,7 @@ export default async function handler(req, res) {
       }
     });
   } else if (method === "PUT") {
+    if (!requireAuth(req, res)) return;
     upload.single("image")(req, res, async (err) => {
       if (err) return res.status(400).json({ message: err.message });
 
@@ -134,6 +137,7 @@ export default async function handler(req, res) {
       }
     });
   } else if (method === "DELETE") {
+    if (!requireAuth(req, res)) return;
     const { id } = req.query;
 
     if (!id) {

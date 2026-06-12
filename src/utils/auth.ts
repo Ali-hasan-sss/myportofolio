@@ -40,10 +40,18 @@ export const getAuthToken = (): string | null => {
   return Cookies.get("authToken") || localStorage.getItem("authToken");
 };
 
-export const logout = (): void => {
+export const logout = async (): Promise<void> => {
   if (typeof window === "undefined") return;
+
+  try {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+  } catch {
+    // continue cleanup even if logout API fails
+  }
+
   Cookies.remove("authToken");
   localStorage.removeItem("authToken");
+  localStorage.removeItem("user");
   window.location.href = "/dashboard/login";
 };
 

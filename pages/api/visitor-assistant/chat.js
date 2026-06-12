@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { getSiteContext, buildSiteContextPrompt } from "../../../lib/siteContext";
+import { resolveVisitorModel } from "../../../lib/openaiModels";
 
 const SYSTEM_BASE = `أنت المساعد الذكي للموقع الشخصي لعلي حسن — مطور JavaScript.
 دورك الوحيد: الإجابة عن علي حسن، مشاريعه، مهاراته، طرق التواصل معه، ومحتوى موقعه الشخصي.
@@ -71,9 +72,12 @@ export default async function handler(req, res) {
     res.status(200).json({ success: true, message: reply });
   } catch (error) {
     console.error("Visitor assistant error:", error);
-    res.status(500).json({
-      success: false,
-      message: "حدث خطأ. حاول مرة أخرى لاحقاً.",
-    });
+
+    const message =
+      error?.status === 400 && /model/i.test(error?.message || "")
+        ? "المساعد غير متاح حالياً (إعدادات النموذج). تواصل مع صاحب الموقع."
+        : "حدث خطأ. حاول مرة أخرى لاحقاً.";
+
+    res.status(500).json({ success: false, message });
   }
 }

@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { requireAuth } from "../../../lib/auth";
+import { resolveAdminModel } from "../../../lib/openaiModels";
 
 const SYSTEM_PROMPT = `أنت مساعد برمجي شخصي للمدير (علي حسن) — مطور JavaScript/React/Next.js/Node.js.
 مهمتك مساعدة المدير في البرمجة، إدارة موقعه الشخصي، حل الأخطاء، كتابة الكود، ومراجعة الحلول التقنية.
@@ -37,7 +38,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const { messages } = req.body;
+  const { messages, model: requestedModel } = req.body;
   if (!messages || !Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({
       success: false,
@@ -60,11 +61,13 @@ export default async function handler(req, res) {
     });
   }
 
+  const model = resolveAdminModel(requestedModel);
+
   try {
     const openai = new OpenAI({ apiKey });
 
     const completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || "gpt-4o",
+      model,
       messages: [{ role: "system", content: SYSTEM_PROMPT }, ...validMessages],
       temperature: 0.7,
       max_tokens: 4096,

@@ -19,6 +19,13 @@ import apiClient from "@/utils/axios";
 import { useConversations, ChatMessage } from "@/hooks/useConversations";
 import { useVisualViewport } from "@/hooks/useVisualViewport";
 import MessageContent from "@/components/assistant/MessageContent";
+import {
+  ASSISTANT_MODELS,
+  ASSISTANT_MODEL_STORAGE_KEY,
+  DEFAULT_ASSISTANT_MODEL,
+  getAssistantModelLabel,
+  type AssistantModelId,
+} from "@/constants/assistantModels";
 
 const SUGGESTIONS = [
   "اكتب لي API route محمي بـ JWT في Next.js",
@@ -42,12 +49,25 @@ export default function AssistantPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedModel, setSelectedModel] = useState<AssistantModelId>(
+    DEFAULT_ASSISTANT_MODEL
+  );
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const loadingRef = useRef(false);
   const keyboardOffset = useVisualViewport();
 
   const messages = activeConversation?.messages ?? [];
+
+  useEffect(() => {
+    const stored = localStorage.getItem(ASSISTANT_MODEL_STORAGE_KEY);
+    if (
+      stored &&
+      ASSISTANT_MODELS.some((model) => model.id === stored)
+    ) {
+      setSelectedModel(stored as AssistantModelId);
+    }
+  }, []);
 
   useEffect(() => {
     loadingRef.current = loading;
@@ -92,6 +112,7 @@ export default function AssistantPage() {
       try {
         const response = await apiClient.post("assistant/chat", {
           messages: updatedMessages,
+          model: selectedModel,
         });
 
         if (response.data.success) {
@@ -114,8 +135,13 @@ export default function AssistantPage() {
         setTimeout(() => textareaRef.current?.focus(), 100);
       }
     },
-    [activeId, messages, updateMessages]
+    [activeId, messages, selectedModel, updateMessages]
   );
+
+  const handleModelChange = (modelId: AssistantModelId) => {
+    setSelectedModel(modelId);
+    localStorage.setItem(ASSISTANT_MODEL_STORAGE_KEY, modelId);
+  };
 
   const handleSend = () => {
     const value = textareaRef.current?.value ?? input;
@@ -251,10 +277,29 @@ export default function AssistantPage() {
                 {activeConversation?.title || "المساعد الشخصي"}
               </h1>
               <p className="text-xs text-gray-400 hidden sm:block">
-                GPT-4o — مساعد برمجي
+                {getAssistantModelLabel(selectedModel)} — مساعد برمجي
               </p>
             </div>
           </div>
+          <label className="sr-only" htmlFor="assistant-model">
+            نموذج الذكاء الاصطناعي
+          </label>
+          <select
+            id="assistant-model"
+            value={selectedModel}
+            onChange={(e) =>
+              handleModelChange(e.target.value as AssistantModelId)
+            }
+            disabled={loading}
+            className="shrink-0 max-w-[9.5rem] sm:max-w-none text-xs sm:text-sm bg-gray-800 border border-gray-700 text-gray-200 rounded-lg px-2 sm:px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+            title="اختر نموذج الذكاء الاصطناعي"
+          >
+            {ASSISTANT_MODELS.map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.label}
+              </option>
+            ))}
+          </select>
           <button
             onClick={handleNewChat}
             className="lg:hidden p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg"

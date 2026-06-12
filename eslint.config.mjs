@@ -16,7 +16,6 @@ const eslintConfig = [
       "@next/next/no-img-element": "warn",
       "jsx-a11y/alt-text": "warn",
       "no-unused-vars": "warn",
-      "no-explicit-any": "warn",
     },
   },
 ];
